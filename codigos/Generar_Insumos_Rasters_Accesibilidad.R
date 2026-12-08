@@ -1,11 +1,21 @@
 #Cálculos fijos de accesibilidad. 
+library(sf)
+library(raster)
+
 T.GC="inputs/accesibilidad_SIGEH/accesibilidad_carretera.rds" |> readRDS()
 T.GC.peatonal="inputs/accesibilidad_SIGEH/accesibilidad_peatonal.rds" |> readRDS()
+
+local=DBI::dbConnect(RSQLite::SQLite(), "clues_demograficos_municipios_simple.sqlite")#Contiene CLUES, Municipios y AGEBS
+#clues_en_operacion=sf::st_read(local,"clues_en_operacion")
+clues_en_operacion=dplyr::tbl(local,"clues_en_operacion")
+# clues_en_operacion=clues_en_operacion |> 
+#   dplyr::collect()
 
 #Tiempos máximos de 90 minutos para visualización. 
 matrices.Transicion=c(T.GC,T.GC.peatonal)
 niveles_atencion=c("",clues_en_operacion |> dplyr::pull(NIVEL.ATENCION)|> unique())
 sectores=c("",clues_en_operacion |> dplyr::pull(archivo_origen)|> unique())
+posibles_instituciones=c("",clues_en_operacion |> dplyr::pull(NOMBRE.DE.LA.INSTITUCION)|> unique())
 for(nivel in niveles_atencion){
   for(sector in sectores){
     for(transicion in matrices.Transicion){
